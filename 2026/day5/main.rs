@@ -175,9 +175,7 @@ fn solve1_rec(buttons: &[Box<dyn Button>], mw_value: u32, depth_rem: usize) -> V
 }
 
 fn solve_part1(input: &str) -> u64 {
-    let buttons = parse_button_list(input).unwrap();
-    println!("{buttons:?}");
-    let buttons = buttons.1;
+    let buttons = parse_button_list(input).unwrap().1;
     let mut values = solve1_rec(&buttons, 0, 3);
     // remove duplicates
     values.sort_unstable();
@@ -189,29 +187,19 @@ fn solve_part1(input: &str) -> u64 {
 
 fn solve_part2(input: &str) -> u64 {
     let buttons: Vec<Box<dyn Button>> = parse_button_list(input).unwrap().1;
-    let mut values = vec![];
     let mut mw_values = VecDeque::new();
     let mut visited_mw = HashSet::new();
-    let mut i = 0;
     mw_values.push_back(0);
     while let Some(mw_value) = mw_values.pop_front() {
-        i += 1;
-        if i == 100000 {
-            i = 0;
-        }
         for button in &buttons {
             let val = button.operate(mw_value);
             if val < 10000 && !visited_mw.contains(&val) {
-                values.push(val);
                 mw_values.push_back(val);
                 visited_mw.insert(val);
             }
         }
     }
-    // remove duplicates
-    values.sort_unstable();
-    values.dedup();
-    values.into_iter().map(u64::from).sum()
+    visited_mw.into_iter().map(u64::from).sum()
 }
 
 //// SECTION 4 /// MAIN PARSING CODE //////////////////////////////////////
